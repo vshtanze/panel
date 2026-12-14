@@ -1,0 +1,30 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+
+    App\Infra\Database:
+        arguments:
+            $url: '%env(DATABASE_URL)%'
+
+    App\Infra\RabbitApi:
+        arguments:
+            $baseUrl: '%env(RABBITMQ_API_URL)%'
+            $user: '%env(RABBITMQ_API_USER)%'
+            $password: '%env(RABBITMQ_API_PASSWORD)%'
+
+    App\Infra\S3Client:
+        arguments:
+            $endpoint: '%env(S3_ENDPOINT)%'
+            $accessKey: '%env(S3_ACCESS_KEY)%'
+            $secretKey: '%env(S3_SECRET_KEY)%'
+            $bucket: '%env(S3_BUCKET)%'
+
+    App\Infra\Thumbnails:
+        arguments:
+            $cacheDir: '%kernel.project_dir%/var/thumbs'

@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+
+{% block title %}Rejected prompts{% endblock %}
+
+{% block body %}
+    <h1>Rejected prompts <span class="muted" style="font-size:14px;font-weight:400">{{ total }} total</span></h1>
+    <p class="muted" style="margin-top:-8px">
+        Prompts stopped by the input filter (bot/data/stoplist.txt) before reaching the queue.
+        Use them to tune the stop list: false positives and new bypass tricks.
+    </p>
+
+    <form class="filters" method="get" action="{{ path('rejections') }}">
+        <label>Prompt contains <input type="search" name="q" value="{{ q }}" size="30"></label>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <tr><th>When</th><th>User</th><th>Prompt</th><th>Reason</th></tr>
+            {% for r in items %}
+                <tr>
+                    <td style="white-space:nowrap">{{ r.created_at|date('d.m H:i:s') }}</td>
+                    <td>{{ m.user(r.user_id, r.username) }}</td>
+                    <td class="prompt">{{ r.prompt }}</td>
+                    <td><span class="badge">{{ r.reason }}</span></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="4" class="muted">Nothing here.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    {{ m.pager('rejections', q ? {q: q} : {}, page, pages) }}
+{% endblock %}

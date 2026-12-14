@@ -1,0 +1,10 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    http_method_override: false
+    handle_all_throwables: true
+    php_errors:
+        log: true
+    # Used for the RabbitMQ management API and S3; enabled explicitly
+    http_client:
+        default_options:
+            max_redirects: 0

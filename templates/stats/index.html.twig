@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+
+{% block title %}Stats{% endblock %}
+
+{% block body %}
+    <h1>Stats
+        <span style="font-size:14px;font-weight:400">
+            {% for d in periods %}
+                {% if d == days %}<strong>{{ d }}d</strong>{% else %}<a href="{{ path('stats', {days: d}) }}">{{ d }}d</a>{% endif %}
+                {{ not loop.last ? '·' }}
+            {% endfor %}
+        </span>
+    </h1>
+
+    <div class="card">
+        <h2>By generation settings</h2>
+        <p class="muted" style="margin-top:-6px">
+            Compare settings: speed, failure rate and NSFW level per steps / cfg / size.
+            "workflow" means the value came from the ComfyUI workflow, not from the bot.
+        </p>
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Steps</th><th>CFG</th><th>Size</th><th class="num">Total</th><th class="num">Done</th>
+                    <th class="num">Failed</th><th class="num">Blocked</th><th class="num">Fail rate</th>
+                    <th class="num">Avg gen, s</th><th class="num">Avg NSFW</th><th class="num">Avg tries</th><th></th>
+                </tr>
+                {% for r in by_params %}
+                    <tr>
+                        <td class="mono">{{ r.steps }}</td>
+                        <td class="mono">{{ r.cfg }}</td>
+                        <td class="mono">{{ r.size }}</td>
+                        <td class="num">{{ r.total }}</td>
+                        <td class="num">{{ r.done }}</td>
+                        <td class="num">{{ r.failed }}</td>
+                        <td class="num">{{ r.blocked }}</td>
+                        <td class="num">{{ r.total > 0 ? ((r.failed + r.blocked) / r.total * 100)|round(1) ~ '%' : '—' }}</td>
+                        <td class="num">{{ r.avg_gen ?? '—' }}</td>
+                        <td class="num">{{ r.avg_nsfw ?? '—' }}</td>
+                        <td class="num">{{ r.avg_attempt }}</td>
+                        <td></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="12" class="muted">No tasks in this period.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+
+    <div class="section grid cols-2">
+        <div class="card">
+            <h2>Errors</h2>
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Error code</th><th class="num">Count</th></tr>
+                    {% for e in error_codes %}
+                        <tr>
+                            <td><a class="mono" href="{{ path('task_list', {error_code: e.error_code}) }}">{{ e.error_code }}</a></td>
+                            <td class="num">{{ e.cnt }}</td>
+                        </tr>
+                    {% else %}
+                        <tr><td colspan="2" class="muted">No errors.</td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>NSFW score distribution</h2>
+            <div class="bars">
+                {% for b in nsfw %}
+                    <div class="bar" title="{{ b.from }}–{{ b.to }}: {{ b.cnt }}"
+                         style="height: {{ (b.cnt / nsfw_max * 100)|round }}%; {{ b.from >= 0.7 ? 'background:#ffc9c9' }}"></div>
+                {% endfor %}
+            </div>
+            <div class="bars-x">{% for b in nsfw %}<span>{{ b.from }}</span>{% endfor %}</div>
+            <p class="muted">Red: above the default block threshold (0.7).</p>
+        </div>
+    </div>
+
+    <div class="section card">
+        <h2>Top users</h2>
+        <div class="table-wrap">
+            <table>
+                <tr><th>User</th><th class="num">Tasks</th><th class="num">Done</th><th class="num">Blocked output</th><th class="num">Rejected prompts</th></tr>
+                {% for u in top_users %}
+                    <tr>
+                        <td>
+                            {{ m.user(u.user_id, u.username) }}
+                            {% if u.is_banned %}<span class="badge bad">banned</span>{% endif %}
+                        </td>
+                        <td class="num">{{ u.total }}</td>
+                        <td class="num">{{ u.done }}</td>
+                        <td class="num">{{ u.blocked }}</td>
+                        <td class="num">{{ u.rejected }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="muted">No users in this period.</td></tr>
+                {% endfor %}
+            </table>
+        </div>
+    </div>
+{% endblock %}

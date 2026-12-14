@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+
+{% block title %}Task {{ task.id|slice(0, 8) }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('task_list') }}">&larr; All tasks</a></p>
+    <h1>Task <span class="mono">{{ task.id }}</span> <span class="badge {{ task.state }}">{{ task.state }}</span></h1>
+
+    <div class="grid cols-2">
+        <div class="card">
+            {% if task.state == 'DONE' %}
+                <a href="{{ path('task_image', {id: task.id}) }}" target="_blank">
+                    <img src="{{ path('task_image', {id: task.id}) }}" alt="" style="width:100%;border-radius:8px;background:#eef0f3">
+                </a>
+                <p class="muted">Click to open the full-size original.</p>
+            {% else %}
+                <p class="muted">No image: the task is {{ task.state|lower }}.</p>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>Prompt</h2>
+            <p class="prompt">{{ task.prompt }}</p>
+            {% if task.negative_prompt %}
+                <h2>Negative prompt</h2>
+                <p class="prompt muted">{{ task.negative_prompt }}</p>
+            {% endif %}
+
+            <h2 class="section">Details</h2>
+            <dl class="kv">
+                <dt>User</dt>
+                <dd>
+                    {{ m.user(task.user_id, task.username) }}
+                    {% if task.first_name %}<span class="muted">({{ task.first_name }})</span>{% endif %}
+                    {% if task.is_banned %}<span class="badge bad">banned</span>{% endif %}
+                </dd>
+                <dt>Params</dt><dd>{{ m.params(task.params) }}</dd>
+                <dt>Worker</dt><dd>{{ task.params.worker_id ?? '—' }}</dd>
+                <dt>Attempts</dt><dd>{{ task.attempt }}</dd>
+                <dt>Created</dt><dd>{{ task.created_at|date }}</dd>
+                <dt>Started</dt><dd>{{ task.started_at ? task.started_at|date : '—' }}</dd>
+                <dt>Finished</dt><dd>{{ task.finished_at ? task.finished_at|date : '—' }}</dd>
+                <dt>Generation time</dt><dd>{{ task.gen_time_sec is not null ? task.gen_time_sec ~ ' s' : '—' }}</dd>
+                <dt>NSFW score</dt><dd>{{ task.nsfw_score is not null ? task.nsfw_score|number_format(3) : '—' }}</dd>
+                <dt>Size</dt><dd>{{ task.width ? task.width ~ '×' ~ task.height : '—' }}</dd>
+                {% if task.error_code %}
+                    <dt>Error</dt>
+                    <dd><span class="mono">{{ task.error_code }}</span>{% if task.error_message %}<div class="muted mono">{{ task.error_message }}</div>{% endif %}</dd>
+                {% endif %}
+                <dt>Object key</dt><dd class="mono">{{ task.object_key ?? '—' }}</dd>
+            </dl>
+
+            <h2 class="section">Raw params</h2>
+            <pre class="mono" style="background:#f6f7f9;padding:10px;border-radius:6px;overflow:auto">{{ task.params|json_encode(constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE')) }}</pre>
+
+            <p><a href="{{ path('task_list', {q: task.prompt|slice(0, 60)}) }}">Find similar prompts &rarr;</a></p>
+        </div>
+    </div>
+{% endblock %}

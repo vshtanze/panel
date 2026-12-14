@@ -1,0 +1,35 @@
+{% macro pager(route, query, page, pages) %}
+    {% if pages > 1 %}
+        <div class="pager">
+            {% if page > 1 %}
+                <a href="{{ path(route, query|merge({page: page - 1})) }}">&larr; Prev</a>
+            {% endif %}
+            {% for p in max(1, page - 3)..min(pages, page + 3) %}
+                {% if p == page %}
+                    <span class="current">{{ p }}</span>
+                {% else %}
+                    <a href="{{ path(route, query|merge({page: p})) }}">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page < pages %}
+                <a href="{{ path(route, query|merge({page: page + 1})) }}">Next &rarr;</a>
+            {% endif %}
+            <span class="muted">of {{ pages }}</span>
+        </div>
+    {% endif %}
+{% endmacro %}
+
+{% macro short(text, len) %}{{ text|length > len ? text|slice(0, len) ~ '…' : text }}{% endmacro %}
+
+{% macro params(p) %}
+    <span class="mono">
+        {{- p.width ?? '?' }}×{{ p.height ?? '?' -}}
+        {%- if p.steps is not null %} · {{ p.steps }} steps{% endif -%}
+        {%- if p.cfg is not null %} · cfg {{ p.cfg }}{% endif -%}
+        {%- if p.seed is defined and p.seed is not null %} · seed {{ p.seed }}{% endif -%}
+    </span>
+{% endmacro %}
+
+{% macro user(id, username) %}
+    <a href="{{ path('task_list', {user_id: id}) }}">{{ username ? '@' ~ username : id }}</a>
+{% endmacro %}
